@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+  h2 {
+    color: #ff0000;
+  }
+  tr td, ul li, p{
+    color: #000;
+    font-size: 18px;
+    padding: 8px;
+  }
+  .complaint-detail {
+    width: 40%;
+    padding: 24px;
+    margin: 0 auto;
+    margin-top: 50px;
+    border: 1px solid #fff;
+    border-radius: 8px;
+    background-color: #fff;
+  }
+
+  img {
+    border: 1px solid #fff;
+    border-radius: 8px;
+    margin: 5px;
+  }
+</style>
+<div class="complaint-detail">
+  <h2>{{ object.title }}</h2>
+  <table>
+    <tr>
+      <td><strong>Type:</strong></td>
+      <td>{{ object.crime_type }}</td>
+    </tr>
+    <tr>
+      <td><strong>Reported by:</strong></td>
+      <td>{{ object.complainer.username }}</td>
+    </tr>
+    <tr>
+      <td><strong>Status:</strong></td>
+      <td>{{ object.status }}</td>
+    </tr>
+    <tr>
+      <td><strong>Assigned to:</strong></td>
+      <td>
+        {% if object.assigned_to %}
+        {{ object.assigned_to.username }}
+        {% else %}
+            —
+        {% endif %}
+      </td>
+    </tr>
+    <tr>
+      <td><strong>Description</strong></td>
+      <td>{{ object.description }}</td>
+    </tr>
+    <tr>
+      <td><strong>Admin notes:</strong></td>
+      <td>{{ object.admin_notes }}</td>
+    </tr>
+    <tr>
+      <td><strong>Police notes:</strong></td>
+      <td>{{ object.police_notes }}</td>
+    </tr>
+  </table>
+  
+  {% if object.attachment %}<p><img src='{{ object.attachment.url }}' style='max-width:400px;'></p>{% endif %}
+  {% if object.chargesheet %}
+    <h2>ChargeSheet</h2>
+    <p><a href='{{ object.chargesheet.file.url }}'>Download Chargesheet</a></p>
+    <p>{{ object.chargesheet.notes }}</p>
+  {% endif %}
+  <h2>History</h2>
+  <ul>
+    {% for h in object.history.all %}
+      <li>{{ h.timestamp }} — {% if h.changed_by %}
+    {{ h.changed_by.username }}
+  {% else %}
+    System
+  {% endif %} : {{ h.from_status }} → {{ h.to_status }} {% if h.note %} — {{ h.note }}{% endif %}</li>
+    {% empty %}<li>No history.</li>{% endfor %}
+  </ul>
+  {% if user.is_authenticated and user.is_staff or user.profile.role == 'police' or user.profile.role == 'admin' %}
+  {% endif %}
+  {% endblock %}
+
+</div>

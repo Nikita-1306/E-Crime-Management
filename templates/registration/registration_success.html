@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block content %}
+<script>
+    window.onload = function() {
+        alert('User Registered Successfully');
+        window.location.href = "{% url 'login' %}";
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+  h2 {
+    color: #ff0000;
+  }
+  tr td, ul li, p{
+    color: #000;
+    font-size: 18px;
+    padding: 8px;
+    align-items: top;
+    text-align: left;
+  }
+  .complaint-detail {
+    width: 30%;
+    padding: 24px;
+    margin: 0 auto;
+    margin-top: 50px;
+    border: 1px solid #fff;
+    border-radius: 8px;
+    background-color: #fff;
+  }
+
+  table {
+    width: 100%;
+  }
+
+  a {
+    color: #000;
+  }
+
+  td input {
+    width: 95%;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #565555;
+    border-radius: 5px;
+  }
+  td textarea {
+    width: 95%;
+    padding: 10px;
+    border-radius: 5px;
+  }
+  .btn {
+    width: 100px;
+    padding: 12px;
+    background-color: rgb(52, 66, 192);
+    color: #fff;
+    border-radius: 8px;
+    width: 100%;
+    margin-top: 20px;
+    cursor: pointer;
+  }
+</style>
+<div class="complaint-detail">
+  <h2>Upload ChargeSheet for: {{ complaint.title }}</h2>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <table class="form-table">
+      <!-- File field -->
+      <tr>
+        <th>{{ form.file.label_tag }}</th>
+        <td>
+          {{ form.file }}
+          {% if form.file.help_text %}
+            <small class="help-text">{{ form.file.help_text }}</small>
+          {% endif %}
+          {% for error in form.file.errors %}
+            <div class="error">{{ error }}</div>
+          {% endfor %}
+        </td>
+      </tr>
+
+      <!-- Notes field -->
+      <tr>
+        <th>{{ form.notes.label_tag }}</th>
+        <td>
+          {{ form.notes }}
+          {% if form.notes.help_text %}
+            <small class="help-text">{{ form.notes.help_text }}</small>
+          {% endif %}
+          {% for error in form.notes.errors %}
+            <div class="error">{{ error }}</div>
+          {% endfor %}
+        </td>
+      </tr>
+
+      <!-- Submit button -->
+      <tr>
+        <td colspan="2" style="text-align:center;">
+          <button type="submit" class="btn">Upload</button>
+        </td>
+      </tr>
+    </table>
+  </form>
+</div>
+
+<!-- <div class="complaint-detail">
+  <h2>Upload ChargeSheet for: {{ complaint.title }}</h2>
+  <form method='post' enctype='multipart/form-data'>{% csrf_token %}
+    {{ form.as_p }}
+    <button type='submit'>Upload</button>
+  </form>
+  {% endblock %}
+</div> -->
+

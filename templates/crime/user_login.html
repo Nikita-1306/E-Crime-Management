@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<style>
+/* =============== LOGIN UI =============== */
+.login-container {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin-top: 60px;
+}
+
+.login-box {
+    width: 350px;
+    padding: 25px;
+    border-radius: 8px;
+    background: white;
+    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+}
+
+.login-box h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+/* Input field */
+.form-group input {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border: 1px solid gray;
+    border-radius: 5px;
+}
+
+/* Login button */
+.login-button {
+    margin-top: 15px;
+    width: 100%;
+    padding: 12px;
+    border: none;
+    background: #1976D2;
+    color: #fff;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+/* Forgot Password link */
+.forgot-password {
+    text-align: center;
+    margin-top: 12px;
+}
+
+.forgot-password a {
+    text-decoration: none;
+    color: #007bff;
+}
+
+/* =============== MODAL (Reset Password) =============== */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.6);
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-box {
+    background: white;
+    width: 350px;
+    padding: 25px;
+    border-radius: 8px;
+    position: relative;
+}
+
+.close-btn {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    cursor: pointer;
+    font-size: 20px;
+}
+
+.modal-box input {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border: 1px solid gray;
+    border-radius: 5px;
+}
+
+.modal-box button {
+    margin-top: 15px;
+    width: 100%;
+    padding: 12px;
+    background: green;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+}
+</style>
+
+<!-- =============== LOGIN FORM =============== -->
+<div class="login-container">
+    <div class="login-box">
+        <h2>LOGIN</h2>
+
+        <form method="POST" action="">
+            {% csrf_token %}
+            <div class="form-group">
+                <input type="text" name="username" placeholder="Enter Username" required>
+            </div>
+
+            <div class="form-group">
+                <input type="password" name="password" placeholder="Enter Password" required>
+            </div>
+
+            <button type="submit" class="login-button">Login</button>
+
+            <div class="forgot-password">
+                <a href="#" onclick="openModal()">Forgot Password?</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- =============== RESET PASSWORD POPUP =============== -->
+<div id="passwordModal" class="modal">
+    <div class="modal-box">
+        <span class="close-btn" onclick="closeModal()">✖</span>
+
+        <h3>Reset Password</h3>
+
+        <input type="text" id="reset_username" placeholder="Enter Username">
+
+        <input type="password" id="reset_new_password" placeholder="New Password">
+
+        <button onclick="resetPassword()">Reset Now</button>
+    </div>
+</div>
+
+<!-- =============== JAVASCRIPT =============== -->
+<script>
+function openModal() {
+    document.getElementById("passwordModal").style.display = "flex";
+}
+
+function closeModal() {
+    document.getElementById("passwordModal").style.display = "none";
+}
+
+function resetPassword() {
+    const username = document.getElementById("reset_username").value;
+    const new_password = document.getElementById("reset_new_password").value;
+
+    if (!username || !new_password) {
+        alert("Please fill all fields");
+        return;
+    }
+
+    fetch("{% url 'reset_password' %}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": "{{ csrf_token }}" 
+        },
+        body: JSON.stringify({
+            username: username,
+            new_password: new_password
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === "success") {
+            alert("Password Reset Successfully!");
+            closeModal();
+        } else {
+            alert(data.message);
+        }
+    })
+    .catch(err => {
+        alert("Error: " + err);
+    });
+}
+</script>
+
+{% endblock %}

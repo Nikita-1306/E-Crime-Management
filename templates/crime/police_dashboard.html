@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+  body { color: white; }
+  .complaint-container {
+    background: rgba(0, 0, 0, 0.6);
+    border-radius: 15px;
+    padding: 20px 30px;
+    margin: 40px auto;
+    width: 70%;
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+  }
+  h2 {
+    color: #00bfff;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 25px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  th, td {
+    padding: 12px 15px;
+    text-align: left;
+  }
+  th {
+    background-color: rgba(0, 191, 255, 0.3);
+    color: #fff;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  tr:nth-child(even) { background-color: rgba(255, 255, 255, 0.1); }
+  tr:hover { background-color: rgba(255, 255, 255, 0.2); transition: 0.3s; }
+
+  .badge { padding: 5px 10px; border-radius: 8px; font-weight: bold; }
+  .bg-success { background-color: #28a745; }
+  .bg-warning { background-color: #ffc107; color: black; }
+  .bg-secondary { background-color: #6c757d; }
+
+  .text-muted { color: #ccc; }
+  a.btn {
+    padding: 6px 10px;
+    background: #00bfff;
+    color: white;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 14px;
+  }
+  a.btn:hover { background: #007acc; }
+</style>
+
+
+<div class="complaint-container">
+  <h2>📂 Police Dashboard</h2>
+
+  {% if complaints %}
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Crime</th>
+        <th>Complainer</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for complaint in complaints %}
+      <tr>
+        <td>{{ complaint.id }}</td>
+        <td>{{ complaint.title }}</td>
+        <td>{{ complaint.complainer.username }}</td>
+        <td>
+          {% if complaint.status == 'resolved' %}
+            <span class="badge bg-success">{{ complaint.get_status_display }}</span>
+          {% elif complaint.status == 'in_progress' %}
+            <span class="badge bg-warning">{{ complaint.get_status_display }}</span>
+          {% else %}
+            <span class="badge bg-secondary">{{ complaint.get_status_display }}</span>
+          {% endif %}
+        </td>
+        <td>
+          <a href="{% url 'update_status' complaint.id %}" class="btn">Update Status</a>
+          <a href="{% url 'complaint_pdf' complaint.id %}" class="btn">View Chargesheet</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="text-center text-muted">No complaints assigned yet.</p>
+  {% endif %}
+</div>
+
+
+<!-- <p><a href="{% url 'export_csv' %}">Export CSV</a> | <a href="{% url 'report_view' %}">Printable report</a></p>
+<ul>
+  {% for c in complaints %}
+    <li>
+      <a href="{% url 'complaint_detail' c.pk %}">{{ c.title }}</a>
+      — {{ c.complainer.username }} — {{ c.status }}
+      [<a href="{% url 'update_status' c.pk %}">Update Status</a>]
+      {% if not c.chargesheet %}[<a href="{% url 'upload_chargesheet' c.pk %}">Upload Chargesheet</a>]{% endif %}
+    </li>
+  {% empty %}<li>No complaints.</li>{% endfor %} -->
+<!-- </ul> -->
+{% endblock %}

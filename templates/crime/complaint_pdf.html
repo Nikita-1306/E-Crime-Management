@@ -1,0 +1,194 @@
+<style>
+    body {
+        font-family: "Poppins", Arial, sans-serif;
+        background: #f4f6f9;
+        margin: 0;
+        padding: 25px;
+        color: #333;
+    }
+    .title-section h2 {
+    margin-top: -25px;
+    }
+
+    .page-break {
+    page-break-before: always;
+    }
+
+    /* HEADER */
+    .header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .header img {
+        width: 85px;
+        height: auto;
+        margin-bottom: 10px;
+        border-radius: 6px;
+        border: 2px solid #ddd;
+    }
+
+    .header h1 {
+        font-size: 26px;
+        font-weight: 700;
+        color: #222;
+    }
+
+    /* CARD / SECTION */
+    .section {
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 3px 15px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        margin-bottom: 25px;
+        border: 1px solid #e5e5e5;
+    }
+
+    /* SECTION TITLE */
+    .section-header {
+        background: #2a4d99;
+        color: white;
+        padding: 12px 18px;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: 0.4px;
+    }
+
+    /* TABLE STYLING */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    table td {
+        width: 50%;
+        padding: 12px 18px;
+        font-size: 14px;
+        border-bottom: 1px solid #eee;
+    }
+
+    table tr:nth-child(even) {
+        background: #f9fbfd;
+    }
+
+    table td:first-child {
+        font-weight: 600;
+        width: 32%;
+        color: #2a2a2a;
+    }
+
+    /* HISTORY SECTION */
+    .section-content {
+        padding: 18px;
+        font-size: 14px;
+    }
+
+    .history-list {
+        margin: 0;
+        padding-left: 20px;
+        line-height: 1.7rem;
+    }
+
+    .history-list li {
+        margin-bottom: 8px;
+    }
+
+    .timestamp {
+        font-weight: 600;
+        color: #1a3d7c;
+    }
+
+</style>
+
+
+<div class="header">
+    <img src="D:\Nikita\Research Project\ecrime_django_full_modified (1)\ecrime_django_full_modified\static\images/logo.jpeg" alt="Logo">
+    <h1>Crime Portal</h1>
+</div>
+
+<!-- CRIME DETAILS CARD -->
+<div class="section">
+    <div class="section-header">Case Details</div>
+    <table>
+        <tr>
+            <td>Crime Title</td>
+            <td>{{ object.title }}</td>
+        </tr>
+        <tr>
+            <td>Crime Type</td>
+            <td>{{ object.crime_type }}</td>
+        </tr>
+        <!-- <tr>
+            <td>Date of Complaint</td>
+            <td>{{ complaint.date_reported|date:"d-m-Y" }}</td>
+
+        </tr> -->
+        <tr>
+            <td>Complainer Name</td>
+            <td>{{ object.complainer.username }}</td>
+        </tr>
+        <tr>
+            <td>Complainer Email</td>
+            <td>{{ object.complainer.email }}</td>
+        </tr>
+        <tr>
+            <td>Complainer Gender</td>
+            <td>{{ object.complainer.profile.gender }}</td>
+        </tr>
+        <tr>
+            <td>Assigned Police</td>
+            <td>
+                {% if object.assigned_to %}
+                    {{ object.assigned_to.username }}
+                {% else %}
+                    Not Assigned
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td>Police Email</td>
+            <td>
+                {% if object.assigned_to %}
+                    {{ object.assigned_to.email }}
+                {% else %}
+                    —
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td>Police Gender</td>
+            <td>
+                {% if object.assigned_to %}
+                    {{ object.assigned_to.profile.gender }}
+                {% else %}
+                    —
+                {% endif %}
+            </td>
+        </tr>
+    </table>
+</div>
+
+<!-- HISTORY CARD -->
+<div class="section">
+    <div class="page-break"></div>
+    <div class="section-header">Case History</div>
+    <div class="section-content">
+        <ul class="history-list">
+            {% for h in object.history.all %}
+            
+                <li>
+                    <span class="timestamp">{{ h.timestamp }}</span> —
+                    {% if h.changed_by %} 
+                        {{ h.changed_by.username }} 
+                    {% else %} 
+                        System 
+                    {% endif %}
+                    changed <b>{{ h.from_status }}</b> → <b>{{ h.to_status }}</b>
+                    {% if h.note %} ({{ h.note }}) {% endif %}
+                </li>
+            {% empty %}
+                <li>No history found.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>

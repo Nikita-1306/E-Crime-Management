@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<style>
+  body {
+    position: relative;
+    min-height: 100vh;
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("{% static 'images/gavel.jpg' %}");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    filter: blur(8px) brightness(0.6);
+    transform: scale(1.03);
+    z-index: -2;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.35);
+    z-index: -1;
+  }
+  .complaint-card {
+    background: rgba(0,0,0,0.82);
+    color: #fff;
+    max-width: 520px;
+    margin: 32px auto 32px auto;
+    border-radius: 8px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+    padding: 33px 40px 36px 40px;
+    position: relative;
+    z-index: 2;
+    text-align: left;
+  }
+  .complaint-card h2 {
+    text-align: center;
+    margin-bottom: 18px;
+    font-size: 2rem;
+    font-weight: 400;
+    color: #fff;
+  }
+  .complaint-card h3 {
+    text-align: center;
+    color: #00aaff;
+    margin-bottom: 32px;
+    font-size: 1.5rem;
+    font-weight: 400;
+  }
+  .complaint-card label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 1rem;
+    color: #fff;
+    font-weight: 300;
+  }
+  .complaint-card input, .complaint-card textarea, .complaint-card select {
+    width: 100%;
+    padding: 10px 12px;
+    margin-bottom: 18px;
+    border: 1px solid #686565;
+    border-radius: 4px;
+    background: rgba(0,0,0,0.8);
+    color: #fff;
+    font-size: 1rem;
+    box-sizing: border-box;
+  }
+  .complaint-card input[type="date"] {
+    color-scheme: dark;
+  }
+  .complaint-card textarea {
+    min-height: 80px;
+    resize: vertical;
+  }
+  .complaint-card button[type="submit"] {
+    width: 100%;
+    background: #19bfff;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 14px 0;
+    font-size: 1.15rem;
+    font-weight: 500;
+    margin-top: 10px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .complaint-card button[type="submit"]:hover {
+    background: #009ee0;
+  }
+</style>
+
+<div class="complaint-card">
+  <h2>Welcome {{ user.first_name|default:user.username }}</h2>
+  <h3>Log New Complaint</h3>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <!-- CATEGORY DROPDOWN -->
+    <label for="id_crime_category">Crime Category</label>
+    <select id="id_crime_category" name="crime_category" required>
+      <option value="">Select Category</option>
+      <option value="Online">Online</option>
+      <option value="Offline">Offline</option>
+    </select>
+
+    <!-- TYPE DROPDOWN (dynamic) -->
+    <label for="id_crime_type">Crime Type</label>
+    <select id="id_crime_type" name="crime_type" required>
+      <option value="">Select a Crime Type</option>
+    </select>
+    {% for field in form %}
+      {% if field.name not in 'crime_type crime_category' %}
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}
+          <div class="help-text">{{ field.help_text }}</div>
+        {% endif %}
+        {% for error in field.errors %}
+          <div class="text-danger">{{ error }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endfor %}
+
+    <button type="submit">Submit</button>
+  </form>
+</div>
+
+<!-- Dynamic dropdown script -->
+<script>
+  const onlineCrimes = [
+    "Cybercrime",
+    "Online Fraud",
+    "Phishing",
+    "Identity Theft",
+    "Hacking",
+    "Online Harassment"
+  ];
+
+  const offlineCrimes = [
+    "Theft",
+    "Assault",
+    "Kidnapping",
+    "Murder",
+    "Vandalism",
+    "Domestic Violence",
+    "Drug Possession"
+  ];
+
+  document.addEventListener("DOMContentLoaded", function() {
+    const categorySelect = document.getElementById("id_crime_category");
+    const typeSelect = document.getElementById("id_crime_type");
+
+    categorySelect.addEventListener("change", function() {
+      const selectedCategory = categorySelect.value;
+      typeSelect.innerHTML = '<option value="">Select a Crime Type</option>'; // Reset
+
+      let options = [];
+      if (selectedCategory === "Online") {
+        options = onlineCrimes;
+      } else if (selectedCategory === "Offline") {
+        options = offlineCrimes;
+      }
+
+      options.forEach(function(crime) {
+        const opt = document.createElement("option");
+        opt.value = crime;
+        opt.textContent = crime;
+        typeSelect.appendChild(opt);
+      });
+    });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+/* Center login box */
+.login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 90vh;
+}
+.login-box {
+    width: 380px;
+    padding: 30px;
+    border-radius: 10px;
+    background: #ffffff;
+    box-shadow: 0 0 15px rgba(0,0,0,0.2);
+}
+/* Reset password modal */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.6);
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+}
+.modal-box {
+    background: white;
+    width: 350px;
+    padding: 25px;
+    border-radius: 10px;
+}
+.close-btn {
+    float: right;
+    cursor: pointer;
+    font-size: 20px;
+    font-weight: bold;
+}
+button {
+    width: 100%;
+    padding: 12px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    margin-top: 10px;
+    cursor: pointer;
+}
+input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+.error-text {
+    color: red;
+    font-size: 13px;
+}
+</style>
+
+<div class="login-container">
+    <div class="login-box">
+        <h2>LOGIN</h2>
+
+        <!-- {% if messages %}
+        <div style="color:red;">
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        </div>
+        {% endif %} -->
+
+        <form method="post">
+            {% csrf_token %}
+            <input type="text" name="username" placeholder="Enter Username" required>
+            <input type="password" name="password" placeholder="Enter Password" required>
+            <button type="submit">Login</button>
+ <div style="text-align:center; margin-top:10px;">
+    <a href="#" onclick="openModal()">Forgot Password?</a>
+</div>
+        </form>
+    </div>
+</div>
+
+<!-- RESET PASSWORD MODAL -->
+<div id="passwordModal" class="modal">
+    <div class="modal-box">
+        <span class="close-btn" onclick="closeModal()">✖</span>
+        <h3>Reset Password</h3>
+
+        <form onsubmit="return submitPasswordForm(event)">
+            {% csrf_token %}
+            <input type="text" id="username" name="username" placeholder="Enter Username" required>
+            <input type="password" id="new_pass" name="new_password" placeholder="New Password" required>
+            <input type="password" id="confirm_pass" name="confirm_password" placeholder="Confirm Password" required>
+            <p id="pass_error" class="error-text" style="display:none;">Passwords do not match!</p>
+            <button type="submit">Save Password</button>
+        </form>
+    </div>
+</div>
+
+<script>
+function openModal() {
+    document.getElementById("passwordModal").style.display = "flex";
+}
+function closeModal() {
+    document.getElementById("passwordModal").style.display = "none";
+}
+
+function submitPasswordForm(event) {
+    event.preventDefault();
+
+    let username = document.getElementById("username").value.trim();
+    let np = document.getElementById("new_pass").value;
+    let cp = document.getElementById("confirm_pass").value;
+
+    if (np !== cp) {
+        document.getElementById("pass_error").style.display = "block";
+        return false;
+    } else {
+        document.getElementById("pass_error").style.display = "none";
+    }
+
+    fetch("{% url 'reset_password' %}", {
+        method: "POST",
+        headers: { 
+            "Content-Type": "application/json",
+            "X-CSRFToken": "{{ csrf_token }}" 
+        },
+        body: JSON.stringify({
+            username: username,
+            new_password: np
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert(data.message || "Password updated");
+        if (data.status === "success") {
+            closeModal();
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        alert("Something went wrong!");
+    });
+
+    return false;
+}
+</script>
+
+{% endblock %}

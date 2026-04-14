@@ -1,0 +1,137 @@
+/* Background image + blur + overlay */
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    padding: 0;
+    margin: 0;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* full-screen blurred background using pseudo-element */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url('/static/images/gavel.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    filter: blur(8px) brightness(0.6);
+    transform: scale(1.04);
+    z-index: -2;
+}
+
+/* dark overlay to make content readable */
+body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.35);
+    z-index: -1;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 28px;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(4px);
+}
+
+/* center page content */
+.login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: calc(100vh - 120px);
+    padding: 40px 20px;
+}
+
+.login-box {
+    background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,255,255,0.96));
+    padding: 42px 44px;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.35);
+    width: 100%;
+    max-width: 520px;
+    text-align: center;
+}
+
+.login-box h2 {
+    margin: 0 0 26px;
+    color: #222;
+    font-size: 26px;
+    letter-spacing: 1px;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group input,
+.form-group input[type="text"],
+.form-group input[type="password"] {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid #e6e6e6;
+    border-radius: 8px;
+    font-size: 15px;
+    background: #fafafa;
+    box-sizing: border-box;
+}
+
+.password-field {
+    position: relative;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    user-select: none;
+    opacity: 0.7;
+}
+
+.login-button {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(180deg,#0b73c9,#075ea8);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: 0 10px 25px rgba(11,115,201,0.25);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.login-button:hover { transform: translateY(-2px); }
+
+.forgot-password { text-align: center; margin-top: 16px; }
+.forgot-password a { color: #0b73c9; text-decoration: none; font-size: 14px; }
+.forgot-password a:hover { text-decoration: underline; }
+
+/* footer dark band like your screenshot */
+footer.site-footer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.55);
+    color: #fff;
+    text-align: center;
+    padding: 18px 10px;
+}
+
+/* small utilities */
+.messages { padding: 10px; margin-bottom: 20px; }
+.messages .success { background-color: #dff0d8; border: 1px solid #d6e9c6; color: #3c763d; padding: 12px; border-radius: 6px; }
+
+@media (max-width: 600px) {
+    .login-box { padding: 28px 18px; max-width: 340px; }
+    .login-box h2 { font-size: 20px; }
+}

@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+  h2 {
+    color: #ff0000;
+  }
+  tr td, ul li, p{
+    color: #000;
+    font-size: 18px;
+    padding: 8px;
+  }
+  table { width: 100%;}
+
+  td select {
+    width: 100%;
+    padding: 10px;
+    border-radius: 5px;
+  }
+
+  td textarea {
+    width: 95%;
+    padding: 10px;
+    border-radius: 5px;
+  }
+  .form-group {
+    display: flex;
+    align-items: flex-start;
+  }
+
+  label {
+    font-size: 18px;
+  }
+  .complaint-detail {
+    width: 40%;
+    padding: 24px;
+    margin: 0 auto;
+    margin-top: 50px;
+    border: 1px solid #fff;
+    border-radius: 8px;
+    background-color: #fff;
+  }
+
+  .btn {
+    width: 100px;
+    padding: 12px;
+    background-color: rgb(52, 66, 192);
+    color: #fff;
+    border-radius: 8px;
+    width: 100%;
+    margin-top: 20px;
+    cursor: pointer;
+  }
+</style>
+<div class="complaint-detail">
+  <h2>Update status for: {{ complaint.title }}</h2>
+  <form method='post'>{% csrf_token %}
+    <table>
+      <tr>
+        <td><label for="{{ form.status.id_for_label }}">Status</label></td>
+        <td>{{ form.status }}
+        {% if form.status.errors %}
+          <div class="text-danger">{{ form.status.errors }}</div>
+        {% endif %}</td>
+      </tr>
+      
+      {% if request.user.profile.role == '2' %}
+      <tr>
+        <td>Assigned To</td>
+        <td>{{ form.assigned_to}}
+        {% if form.assigned_to.errors %}
+          <div class="text-danger">{{ form.assigned_to.errors }}</div>
+        {% endif %}</td>
+      </tr>
+      {% endif %}
+      {% if request.user.profile.role == '1' %}
+      <tr>
+        <td>Police Notes</td>
+        <td>{{ form.police_notes}}
+        {% if form.police_notes.errors %}
+          <div class="text-danger">{{ form.police_notes.errors }}</div>
+        {% endif %}</td>
+      </tr>
+      {% endif %}
+      {% if request.user.profile.role == '2' %}
+      <tr>
+        <td>Admin Notes</td>
+        <td>{{ form.admin_notes }}
+        {% if form.admin_notes.errors %}
+          <div class="text-danger">{{ form.admin_notes.errors }}</div>
+        {% endif %}</td>
+      </tr>
+      {% endif %}
+    </table>
+    <button type="submit" class="btn btn-primary">Save</button>
+  </form>
+  {% endblock %}
+</div>
+

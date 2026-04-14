@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+  body { color: white; }
+   table, table * {
+    color: white !important;
+  }
+
+  .complaint-container {
+    background: rgba(0, 0, 0, 0.6);
+    border-radius: 15px;
+    padding: 20px 30px;
+    margin: 40px auto;
+    width: 80%;
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+  }
+
+  h2 {
+    color: #ff4444;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 25px;
+  }
+
+  table {
+    width: 90%;
+    margin: 0 auto;
+    border-collapse: collapse;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  th, td {
+    padding: 12px 15px;
+    text-align: left;
+  }
+
+  th {
+    background-color: rgba(0, 191, 255, 0.3);
+    color: #fff;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  tr:nth-child(even) { background-color: rgba(255, 255, 255, 0.1); }
+  tr:hover { background-color: rgba(255, 255, 255, 0.2); transition: 0.3s; }
+
+  .badge {
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-weight: bold;
+  }
+
+  .bg-success { background-color: #28a745; }
+  .bg-warning { background-color: #ffc107; color: black; }
+  .bg-info { background-color: #00bfff; }
+  .bg-secondary { background-color: #6c757d; }
+
+  .text-muted { color: #ccc; }
+
+  a.btn {
+    padding: 6px 10px;
+    background: #00bfff;
+    color: white;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 14px;
+  }
+
+  a.btn:hover { background: #007acc; }
+</style>
+<div class="complaint-detail">
+  <h2>🏛️ HeadQuarters Dashboard</h2>
+  <table>
+    <tr>
+      <th>Sr No.</th>
+      <th>Crime</th>
+      <th>Complainer</th>
+      <th>Assigned To</th>
+      <th>Actions</th>
+    </tr>
+    {% for c in complaints %}
+    <tr>
+      <td>{{ forloop.counter }}</td>
+      <td><a href="{% url 'complaint_detail' c.id %}">{{ c.title }}</a></td>
+      <td>{{ c.complainer }} — {{ c.status }}</td>
+      <td>{{ c.assigned_to|default:"Unassigned" }}</td>
+      <td><a href="{% url 'update_status' c.id %}" style="margin-right: 15px;">Update Status</a>  | 
+        <a href="{% url 'complaint_pdf' c.id %}">View Chargesheet</a>
+        <!-- {% if not c.chargesheet %}<a href="{% url 'upload_chargesheet' c.id %}">Upload Chargesheet</a>{% endif %} -->
+      </td>
+    </tr>
+    {% empty %}<li>No complaints.</li>{% endfor %}
+  </table>
+</div>
+{% endblock %}
